@@ -159,11 +159,16 @@ function layout({ site, loc, title, description, body }) {
 `;
 }
 
+function chipMark(name) {
+  const slug = categoryMeta(name)?.slug;
+  return slug ? `<span class="chip-mark tag-${slug}" aria-hidden="true"></span>` : "";
+}
+
 function filterChips(items) {
   return (items ?? [])
     .map(
       (tag) =>
-        `<button type="button" class="filter-chip" data-tag="${escapeHtml(tag.name)}" title="${escapeHtml(tag.hint)}" aria-pressed="false"><span class="chip-label">${escapeHtml(tag.name)}</span><span>${tag.count}</span></button>`,
+        `<button type="button" class="filter-chip" data-tag="${escapeHtml(tag.name)}" title="${escapeHtml(tag.hint)}" aria-pressed="false"><span class="chip-label">${chipMark(tag.name)}${escapeHtml(tag.name)}</span><span>${tag.count}</span></button>`,
     )
     .join("");
 }
@@ -184,7 +189,7 @@ function dayCards(scraps, loc, currentPeriod) {
     .map((scrap) => {
       const topicPreview = scrap.topics
         .map(
-          (topic) => `<li>
+          (topic) => `<li class="topic-preview-card">
             <div class="topic-preview-head">
               <span class="tag-row">${tagsHtml(topic.labels?.length ? topic.labels : [topic.category])}</span>
               <span class="topic-preview-title">${escapeHtml(topic.title)}</span>
@@ -289,7 +294,14 @@ function listingBody({ scraps, facets, loc, currentPeriod, banner, emptyHtml }) 
         <div class="toolbar">
           <label class="search-field">
             <span class="sr-only">スクラップを検索</span>
+            <span class="search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.4-3.4"></path>
+              </svg>
+            </span>
             <input type="search" name="q" placeholder="この期間のタイトル・本文・タグで検索" autocomplete="off" data-search-input>
+            <kbd class="search-hotkey" title="スラッシュキーで検索">/</kbd>
           </label>
           <p class="result-count" data-result-count>${scraps.length} 日分</p>
         </div>

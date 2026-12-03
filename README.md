@@ -62,13 +62,14 @@ npm run build                  # dist/ を再生成
 │   └── preview.mjs
 ├── src/assets/
 ├── site.config.json
+├── .nvmrc                       # Node.js 26（現行 LTS）
 ├── dist/
 │   ├── index.html               # 現行半期
 │   ├── days/
 │   └── archive/
 │       ├── index.html           # 半期一覧
 │       └── YYYY-H1/             # 過去半期の一覧と日別 HTML
-└── .github/workflows/deploy.yml
+└── .github/workflows/           # CI（Node 26 で test/build）と GitHub Pages デプロイ
 ```
 
 ## スクラップの追加方法
@@ -159,7 +160,7 @@ tags:
 
 ## ビルドとプレビュー
 
-必要環境: Node.js 20 以上。
+必要環境: Node.js 26 以上（現行 LTS）。ローカルでは `.nvmrc` に合わせて `nvm use` できます。
 
 ```bash
 npm install
@@ -193,7 +194,7 @@ PORT=47821 HOST=127.0.0.1 npm run preview
 
 - ビルドコマンド: `npm run build`
 - 出力ディレクトリ: `dist`
-- Node.js: 20 以上
+- Node.js: 26 以上（現行 LTS）
 
 ## ライセンス
 
