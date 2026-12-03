@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   categorySearchText,
   collectPickups,
@@ -10,6 +13,8 @@ import {
   periodKey,
   periodLabel,
 } from "./parse.mjs";
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 test("parses front matter, topics, 要旨, and sources", () => {
   const scrap = parseScrapMarkdown(
@@ -153,4 +158,28 @@ pickup:
   assert.equal(filled.length, 3);
   assert.equal(filled[2].topic.title, "穴埋め");
   assert.equal(filled[2].fallback, true);
+});
+
+test("parses the 2026-12-03 production scrap with 12 topics and 4 pickups", async () => {
+  const fileName = "2026-12-03.md";
+  const raw = await fs.readFile(path.join(root, "scraps", fileName), "utf8");
+  const scrap = parseScrapMarkdown(raw, fileName);
+  const pickups = scrap.topics.filter((topic) => topic.pickup);
+
+  assert.equal(scrap.date, "2026-12-03");
+  assert.equal(scrap.period, "2026-H2");
+  assert.equal(scrap.title.includes("サンプル"), false);
+  assert.equal(scrap.topics.length, 12);
+  assert.equal(pickups.length, 4);
+  assert.equal(scrap.topics.every((topic) => topic.summary.length > 0), true);
+  assert.equal(scrap.topics.every((topic) => topic.sources.length > 0), true);
+  assert.deepEqual(
+    pickups.map((topic) => topic.title),
+    [
+      "Cursor が Grok Build に統合、Agents Window を全面書き換え",
+      "Claude Managed Agents が Amazon Bedrock でプレビュー、Claude が AWS AI Factories でオンプレ提供へ",
+      "Chrome が WebMCP の Shopify 事例を公開、チェックアウトで 2.7 倍高速・58% 低コスト",
+      ".NET 11 の Runtime Async：コードは変えずに async をランタイム側へ",
+    ],
+  );
 });
