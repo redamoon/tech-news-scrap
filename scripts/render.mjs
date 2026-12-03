@@ -159,11 +159,16 @@ function layout({ site, loc, title, description, body }) {
 `;
 }
 
+function chipMark(name) {
+  const slug = categoryMeta(name)?.slug;
+  return slug ? `<span class="chip-mark tag-${slug}" aria-hidden="true"></span>` : "";
+}
+
 function filterChips(items) {
   return (items ?? [])
     .map(
       (tag) =>
-        `<button type="button" class="filter-chip" data-tag="${escapeHtml(tag.name)}" title="${escapeHtml(tag.hint)}" aria-pressed="false"><span class="chip-label">${escapeHtml(tag.name)}</span><span>${tag.count}</span></button>`,
+        `<button type="button" class="filter-chip" data-tag="${escapeHtml(tag.name)}" title="${escapeHtml(tag.hint)}" aria-pressed="false"><span class="chip-label">${chipMark(tag.name)}${escapeHtml(tag.name)}</span><span>${tag.count}</span></button>`,
     )
     .join("");
 }
@@ -184,7 +189,7 @@ function dayCards(scraps, loc, currentPeriod) {
     .map((scrap) => {
       const topicPreview = scrap.topics
         .map(
-          (topic) => `<li>
+          (topic) => `<li class="topic-preview-card">
             <div class="topic-preview-head">
               <span class="tag-row">${tagsHtml(topic.labels?.length ? topic.labels : [topic.category])}</span>
               <span class="topic-preview-title">${escapeHtml(topic.title)}</span>
@@ -246,6 +251,24 @@ function pickupSection(pickups, loc, currentPeriod) {
     </section>`;
 }
 
+function searchBar(scraps) {
+  return `
+    <div class="search-bar" role="search">
+      <label class="search-field">
+        <span class="sr-only">スクラップを検索</span>
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.4-3.4"></path>
+          </svg>
+        </span>
+        <input type="search" name="q" placeholder="この期間のタイトル・本文・タグで検索" autocomplete="off" data-search-input>
+        <kbd class="search-hotkey" title="スラッシュキーで検索">/</kbd>
+      </label>
+      <p class="result-count" data-result-count>${scraps.length} 日分</p>
+    </div>`;
+}
+
 function listingBody({ scraps, facets, loc, currentPeriod, banner, emptyHtml }) {
   const domainFilters = filterChips(facets.domains);
   const vendorFilters = filterChips(facets.vendors);
@@ -286,13 +309,6 @@ function listingBody({ scraps, facets, loc, currentPeriod, banner, emptyHtml }) 
       </aside>
       <main id="main" class="layout-main">
         ${banner}
-        <div class="toolbar">
-          <label class="search-field">
-            <span class="sr-only">スクラップを検索</span>
-            <input type="search" name="q" placeholder="この期間のタイトル・本文・タグで検索" autocomplete="off" data-search-input>
-          </label>
-          <p class="result-count" data-result-count>${scraps.length} 日分</p>
-        </div>
         <div class="card-list" data-card-list>
           ${cards || emptyHtml}
         </div>
@@ -314,7 +330,7 @@ export function renderIndex({ site, scraps, facets, currentPeriod, pickups = [] 
     banner,
     emptyHtml: `<p class="empty">現行の半期（${escapeHtml(periodLabel(currentPeriod))}）のスクラップはまだありません。<code>scraps/YYYY-MM-DD.md</code> を追加してください。</p>`,
   });
-  const body = `${pickupSection(pickups, "home", currentPeriod)}${listing}`;
+  const body = `${searchBar(scraps)}${pickupSection(pickups, "home", currentPeriod)}${listing}`;
 
   return layout({
     site,
@@ -331,14 +347,14 @@ export function renderPeriodIndex({ site, period, scraps, facets, currentPeriod 
         <div class="period-banner is-archive">
           <p><strong>${escapeHtml(periodLabel(period))}</strong> のアーカイブです。検索とフィルタはこの半期だけが対象です。現行の半期は <a href="${homeHref("period")}">トップ</a> にあります。</p>
         </div>`;
-  const body = listingBody({
+  const body = `${searchBar(scraps)}${listingBody({
     scraps,
     facets,
     loc: "period",
     currentPeriod,
     banner,
     emptyHtml: `<p class="empty">この半期のスクラップはまだありません。</p>`,
-  });
+  })}`;
 
   return layout({
     site,

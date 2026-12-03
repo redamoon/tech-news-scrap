@@ -5,13 +5,13 @@
   "description": "毎日の開発者向け技術ニュースをスクラップとしてストックし、静的HTMLで閲覧するサイト",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=26"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
     "archive": "node scripts/archive.mjs",
     "preview": "npm run build && node scripts/preview.mjs",
-    "test": "node --test scripts/parse.test.mjs"
+    "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
