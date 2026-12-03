@@ -11,9 +11,10 @@
   --radius: 18px;
   --header-h: 4.5rem;
   --search-bar-offset: 5.5rem;
-  --pickup-bg: #f6e6d8;
-  --pickup-card-bg: #fff8f1;
-  --pickup-line: #e4c4b0;
+  --pickup-bg: #e8eef4;
+  --pickup-card-bg: #f7fafc;
+  --pickup-line: #c5d0dc;
+  --pickup-accent: #3f5c78;
   --font-sans: "IBM Plex Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
   --font-serif: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
   --tag-ai: #6d28d9;
@@ -44,9 +45,10 @@ html[data-theme="system"] {
   --accent-soft: #3a221f;
   --link: #8cb4d9;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-  --pickup-bg: #2a1c18;
-  --pickup-card-bg: #32241f;
-  --pickup-line: #6a4338;
+  --pickup-bg: #1a222c;
+  --pickup-card-bg: #222b36;
+  --pickup-line: #3d4c5c;
+  --pickup-accent: #8aa4c2;
   --tag-ai: #c4b5fd;
   --tag-frontend: #5eead4;
   --tag-lang: #93c5fd;
@@ -75,9 +77,10 @@ html[data-theme="system"] {
     --accent-soft: #f8e8e4;
     --link: #1f4e79;
     --shadow: 0 10px 30px rgba(54, 38, 22, 0.08);
-    --pickup-bg: #f6e6d8;
-    --pickup-card-bg: #fff8f1;
-    --pickup-line: #e4c4b0;
+    --pickup-bg: #e8eef4;
+    --pickup-card-bg: #f7fafc;
+    --pickup-line: #c5d0dc;
+    --pickup-accent: #3f5c78;
     --tag-ai: #6d28d9;
     --tag-frontend: #0f766e;
     --tag-lang: #1d4ed8;
@@ -672,36 +675,36 @@ html[data-theme="light"] .theme-icon {
 .tag-books { background: color-mix(in srgb, var(--tag-books) 16%, transparent); color: var(--tag-books); }
 
 .pickup {
-  margin: 0 0 1.75rem;
-  padding: 1.2rem 1.25rem 1.35rem;
+  margin: 0 0 1.15rem;
+  padding: 0.75rem 0.9rem 0.85rem;
   min-width: 0;
   border: 1px solid var(--pickup-line);
-  border-radius: calc(var(--radius) + 4px);
+  border-radius: var(--radius);
   background:
-    linear-gradient(165deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 42%),
+    linear-gradient(165deg, color-mix(in srgb, var(--pickup-accent) 12%, transparent), transparent 48%),
     var(--pickup-bg);
-  box-shadow: var(--shadow);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--pickup-accent) 8%, transparent);
 }
 
 .pickup-header {
   display: grid;
-  gap: 0.25rem;
-  margin: 0 0 1rem;
+  gap: 0.12rem;
+  margin: 0 0 0.65rem;
 }
 
 .pickup-kicker {
   margin: 0;
-  color: var(--accent);
-  font-size: 0.75rem;
+  color: var(--pickup-accent);
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .pickup-header h1 {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
   line-height: 1.3;
 }
 
@@ -709,89 +712,105 @@ html[data-theme="light"] .theme-icon {
   margin: 0;
   max-width: 46rem;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.78rem;
+  line-height: 1.55;
 }
 
 .pickup-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 0.6rem;
 }
 
 .pickup-card {
   border: 1px solid var(--pickup-line);
-  border-left: 4px solid var(--accent);
-  border-radius: 16px;
+  border-left: 3px solid var(--pickup-accent);
+  border-radius: 12px;
   background: var(--pickup-card-bg);
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 8%, transparent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--pickup-accent) 8%, transparent);
   min-width: 0;
 }
 
 .pickup-card-link {
   display: grid;
   align-content: start;
-  gap: 0.55rem;
-  min-height: 12.5rem;
-  padding: 1.15rem 1.2rem 1.25rem;
+  gap: 0.32rem;
+  min-height: 0;
+  padding: 0.65rem 0.75rem 0.7rem;
   color: inherit;
   text-decoration: none;
 }
 
 .pickup-card:hover {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--pickup-line));
+  border-color: color-mix(in srgb, var(--pickup-accent) 55%, var(--pickup-line));
 }
 
 .pickup-card-link:hover h3 {
-  color: var(--accent);
+  color: var(--pickup-accent);
 }
 
 .pickup-card-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem 0.7rem;
+  gap: 0.3rem 0.5rem;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.74rem;
 }
 
 .pickup-index {
   font-family: var(--font-serif);
-  color: var(--accent);
-  font-size: 1.15rem;
+  color: var(--pickup-accent);
+  font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 
 .pickup-card h3 {
   margin: 0;
-  font-size: 1.12rem;
-  line-height: 1.45;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.pickup-card p,
+.pickup-excerpt {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
-.pickup-card p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.92rem;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
+.pickup-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 .pickup-badge,
 .pickup-fallback {
   display: inline-flex;
   align-items: center;
-  min-height: 1.4rem;
-  padding: 0.05rem 0.5rem;
+  min-height: 1.25rem;
+  padding: 0.02rem 0.42rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 
 .pickup-badge {
-  background: var(--accent);
-  color: #fffdf8;
+  background: color-mix(in srgb, var(--pickup-accent) 16%, transparent);
+  color: var(--pickup-accent);
+  border: 1px solid color-mix(in srgb, var(--pickup-accent) 38%, transparent);
 }
 
 .pickup-fallback {
@@ -1119,7 +1138,7 @@ html[data-theme="light"] .theme-icon {
   }
 
   .pickup {
-    padding: 1rem 0.95rem 1.1rem;
+    padding: 0.7rem 0.75rem 0.8rem;
   }
 
   .header-inner,
