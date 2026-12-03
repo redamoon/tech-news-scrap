@@ -12,6 +12,18 @@ export function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
+export const PICKUP_EXCERPT_LIMIT = 32;
+
+export function pickupExcerpt(text, limit = PICKUP_EXCERPT_LIMIT) {
+  const value = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (!value) return "";
+  if (value.length <= limit) return value;
+  const slice = value.slice(0, limit);
+  const breakAt = Math.max(slice.lastIndexOf("、"), slice.lastIndexOf("。"), slice.lastIndexOf(" "));
+  const cut = breakAt >= limit - 8 ? slice.slice(0, breakAt) : slice.trimEnd();
+  return `${cut}…`;
+}
+
 function markdownToHtml(markdown) {
   if (!markdown) return "";
   const html = marked.parse(markdown, { async: false });
@@ -232,7 +244,7 @@ function pickupSection(pickups, loc, currentPeriod) {
             </div>
             <div class="tag-row">${tagsHtml(labels)}</div>
             <h3>${escapeHtml(item.topic.title)}</h3>
-            ${item.topic.summary ? `<p>${escapeHtml(item.topic.summary)}</p>` : ""}
+            ${item.topic.summary ? `<p class="pickup-excerpt">${escapeHtml(pickupExcerpt(item.topic.summary))}</p>` : ""}
           </a>
         </article>`;
     })
