@@ -52,11 +52,8 @@ npm run build                  # dist/ を再生成
 .
 ├── scraps/                      # 現行半期のスクラップ（正本）
 │   ├── _template.md
-│   ├── 2026-12-02.md
 │   └── 2026-12-03.md
-├── archive/                     # 過去の半期
-│   └── 2026-H1/
-│       └── 2026-06-30.md
+├── archive/                     # 過去の半期（現行以外を npm run archive で移動）
 ├── scripts/
 │   ├── build.mjs                # 静的 HTML 生成（半期へ自動振り分け）
 │   ├── archive.mjs              # scraps/ → archive/YYYY-H*/ への移動
@@ -70,7 +67,7 @@ npm run build                  # dist/ を再生成
 │   ├── days/
 │   └── archive/
 │       ├── index.html           # 半期一覧
-│       └── 2026-H1/
+│       └── YYYY-H1/             # 過去半期の一覧と日別 HTML
 └── .github/workflows/deploy.yml
 ```
 
@@ -158,7 +155,7 @@ tags:
 - `Grok`
 - `Cursor`
 
-別名（`AI`、`Frontend`、`.NET`、`macOS`、`Books`、`スクラム`、`XP`、`エクストリームプログラミング`、`チーム開発`、`脆弱性`、`Claude` など）はビルド時に正規化されます。アジャイルのトピックは、本文に XP やスクラムと書いていなくても「XP」「チーム開発」などで検索できます。リポジトリにはデザイン確認用のサンプルが入っています（タイトルに【サンプル】と付けています）。運用開始時に削除して構いません。
+別名（`AI`、`Frontend`、`.NET`、`macOS`、`Books`、`スクラム`、`XP`、`エクストリームプログラミング`、`チーム開発`、`脆弱性`、`Claude` など）はビルド時に正規化されます。アジャイルのトピックは、本文に XP やスクラムと書いていなくても「XP」「チーム開発」などで検索できます。
 
 ## ビルドとプレビュー
 
