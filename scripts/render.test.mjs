@@ -20,6 +20,7 @@ test("index markup highlights pickup, search, and per-topic cards", async () => 
     pickups: collectPickups([scrap]),
   });
 
+  assert.match(html, /class="search-bar"/);
   assert.match(html, /class="pickup"/);
   assert.match(html, /class="pickup-card"/);
   assert.match(html, /class="search-icon"/);
@@ -27,6 +28,10 @@ test("index markup highlights pickup, search, and per-topic cards", async () => 
   assert.match(html, /class="topic-preview-card"/);
   assert.match(html, /class="chip-mark tag-ai"/);
   assert.match(html, /data-search-input/);
+  assert.ok(
+    html.indexOf("data-search-input") < html.indexOf('class="pickup"'),
+    "search should appear above the pickup section",
+  );
 });
 
 test("styles keep pickup contrast, searchable input, and a scrollable sidebar", async () => {
@@ -35,6 +40,7 @@ test("styles keep pickup contrast, searchable input, and a scrollable sidebar", 
   assert.match(css, /--pickup-card-bg:/);
   assert.match(css, /\.sidebar\s*\{[\s\S]*max-height:\s*calc\(100dvh/);
   assert.match(css, /\.sidebar\s*\{[\s\S]*overflow-y:\s*auto/);
+  assert.match(css, /\.search-bar\s*\{[\s\S]*position:\s*sticky/);
   assert.match(css, /\.search-icon\s*\{/);
   assert.match(css, /\.topic-preview-card\s*\{/);
   assert.match(css, /\.chip-mark\s*\{[\s\S]*0\.48rem/);
