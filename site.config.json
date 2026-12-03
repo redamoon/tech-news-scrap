@@ -2,5 +2,6 @@
   "title": "tech-news-scrap",
   "tagline": "毎日の開発者向け技術ニュース・スクラップ",
   "description": "平日の技術ニュースを1日1ファイルでストックし、静的HTMLとして快適に読み返すためのスクラップ帳。",
-  "lang": "ja"
+  "lang": "ja",
+  "currentPeriod": null
 }

@@ -74,7 +74,7 @@ function setupSearch() {
 
     for (const card of cards) {
       const haystack = card.dataset.search ?? "";
-      const tags = (card.dataset.tags ?? "").split(",").filter(Boolean);
+      const tags = (card.dataset.tags ?? "").split("|").filter(Boolean);
       const matchesQuery = !query || normalize(haystack).includes(query);
       const matchesTag = !tag || tags.includes(tag);
       const matchesMonth = !month || card.dataset.month === month;

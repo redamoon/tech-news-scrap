@@ -1,15 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseScrapMarkdown, normalizeCategory } from "./parse.mjs";
+import {
+  categorySearchText,
+  collectPickups,
+  currentPeriodKey,
+  normalizeCategory,
+  parseScrapMarkdown,
+  partitionScraps,
+  periodKey,
+  periodLabel,
+} from "./parse.mjs";
 
-test("parses front matter, topics, and sources", () => {
+test("parses front matter, topics, 要旨, and sources", () => {
   const scrap = parseScrapMarkdown(
     `---
 date: 2026-12-04
 title: テスト
 highlight: ハイライト
 tags:
-  - AI
+  - AI / LLM
 ---
 
 > 導入
@@ -17,8 +26,14 @@ tags:
 ## 見出し
 
 - カテゴリ: Frontend
-- 要点: 要約です。
+- タグ: Cursor
+- pickup: true
+- 要旨: 要約です。
 - 出典: [公式](https://example.com/a)
+
+### 背景
+
+前提です。
 
 補足です。
 `,
@@ -26,17 +41,116 @@ tags:
   );
 
   assert.equal(scrap.date, "2026-12-04");
+  assert.equal(scrap.period, "2026-H2");
   assert.equal(scrap.topics.length, 1);
-  assert.equal(scrap.topics[0].category, "Frontend");
+  assert.equal(scrap.topics[0].category, "Frontend / UI");
+  assert.equal(scrap.topics[0].pickup, true);
   assert.equal(scrap.topics[0].summary, "要約です。");
   assert.equal(scrap.topics[0].sources[0].url, "https://example.com/a");
-  assert.equal(scrap.topics[0].bodyMarkdown, "補足です。");
-  assert.deepEqual(scrap.tags, ["AI", "Frontend"]);
+  assert.ok(scrap.topics[0].sections.some((section) => section.heading === "背景"));
+  assert.deepEqual(scrap.tags, ["AI / LLM", "Frontend / UI", "Cursor"]);
 });
 
 test("normalizes aliases and YAML dates", () => {
-  assert.equal(normalizeCategory(".NET"), "C/C++/C#");
+  assert.equal(normalizeCategory(".NET"), "C / C++ / .NET");
+  assert.equal(normalizeCategory("脆弱性"), "脆弱性情報");
+  assert.equal(normalizeCategory("AI"), "AI / LLM");
+  assert.equal(normalizeCategory("macOS"), "Mac");
+  assert.equal(normalizeCategory("Books"), "技術書");
+  assert.equal(normalizeCategory("スクラム"), "アジャイル");
+  assert.equal(normalizeCategory("チーム開発"), "アジャイル");
+  assert.equal(normalizeCategory("XP"), "アジャイル");
+  assert.equal(normalizeCategory("エクストリームプログラミング"), "アジャイル");
+  assert.equal(normalizeCategory("extreme programming"), "アジャイル");
+  assert.equal(normalizeCategory("React"), "Frontend / UI");
+  const agileSearch = categorySearchText("アジャイル");
+  assert.match(agileSearch, /チーム開発/);
+  assert.match(agileSearch, /スクラム/);
+  assert.match(agileSearch, /XP/);
+  assert.match(agileSearch, /エクストリームプログラミング/);
   const scrap = parseScrapMarkdown("---\ndate: 2026-12-03\n---\n\n## A\n\n- カテゴリ: 脆弱性\n", "x.md");
   assert.equal(scrap.date, "2026-12-03");
-  assert.equal(scrap.topics[0].category, "Security");
+  assert.equal(scrap.topics[0].category, "脆弱性情報");
+});
+
+test("splits half-year periods at June and July", () => {
+  assert.equal(periodKey("2026-06-30"), "2026-H1");
+  assert.equal(periodKey("2026-07-01"), "2026-H2");
+  assert.equal(periodLabel("2026-H1"), "2026年上半期（1〜6月）");
+  assert.equal(periodLabel("2026-H2"), "2026年下半期（7〜12月）");
+  assert.equal(currentPeriodKey(new Date("2026-12-03T00:00:00Z")), "2026-H2");
+  assert.equal(currentPeriodKey(new Date("2026-12-03T00:00:00Z"), "2025-H1"), "2025-H1");
+});
+
+test("keeps current half-year on top and groups the rest into archives", () => {
+  const scraps = [
+    { date: "2026-12-03", period: "2026-H2", topics: [{ title: "a" }] },
+    { date: "2026-06-30", period: "2026-H1", topics: [{ title: "b" }, { title: "c" }] },
+  ];
+  const { current, archivePeriods } = partitionScraps(scraps, "2026-H2");
+  assert.equal(current.length, 1);
+  assert.equal(current[0].date, "2026-12-03");
+  assert.equal(archivePeriods.length, 1);
+  assert.equal(archivePeriods[0].key, "2026-H1");
+  assert.equal(archivePeriods[0].dayCount, 1);
+  assert.equal(archivePeriods[0].topicCount, 2);
+});
+
+test("collects the latest four pickup topics and fills the rest", () => {
+  const marked = parseScrapMarkdown(
+    `---
+date: 2026-12-03
+---
+
+## 指定A
+
+- カテゴリ: Mac
+- pickup: true
+- 要旨: a
+
+## 指定B
+
+- カテゴリ: 技術書
+- ピックアップ: true
+- 要旨: b
+
+## 穴埋め
+
+- カテゴリ: Rust
+- 要旨: c
+`,
+    "2026-12-03.md",
+  );
+  const older = parseScrapMarkdown(
+    `---
+date: 2026-12-01
+pickup:
+  - フロント指定
+---
+
+## フロント指定
+
+- カテゴリ: アジャイル
+- 要旨: d
+
+## 古い指定
+
+- カテゴリ: Frontend / UI
+- pickup: true
+- 要旨: e
+`,
+    "2026-12-01.md",
+  );
+
+  const four = collectPickups([marked, older], 4);
+  assert.deepEqual(
+    four.map((item) => item.topic.title),
+    ["指定A", "指定B", "フロント指定", "古い指定"],
+  );
+  assert.equal(four.every((item) => item.pickup && !item.fallback), true);
+
+  const filled = collectPickups([marked], 4);
+  assert.equal(filled.length, 3);
+  assert.equal(filled[2].topic.title, "穴埋め");
+  assert.equal(filled[2].fallback, true);
 });
