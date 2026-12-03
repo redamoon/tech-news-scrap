@@ -1,0 +1,19 @@
+{
+  "name": "tech-news-scrap",
+  "version": "1.0.0",
+  "private": true,
+  "description": "毎日の開発者向け技術ニュースをスクラップとしてストックし、静的HTMLで閲覧するサイト",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "npm run build && node scripts/preview.mjs",
+    "test": "node --test scripts/parse.test.mjs"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "marked": "^15.0.12"
+  }
+}
