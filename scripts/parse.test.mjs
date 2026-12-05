@@ -160,7 +160,7 @@ pickup:
   assert.equal(filled[2].fallback, true);
 });
 
-test("parses the 2026-12-03 production scrap with 12 topics and 4 pickups", async () => {
+test("parses the 2026-12-03 production scrap with 14 topics and 4 pickups", async () => {
   const fileName = "2026-12-03.md";
   const raw = await fs.readFile(path.join(root, "scraps", fileName), "utf8");
   const scrap = parseScrapMarkdown(raw, fileName);
@@ -169,7 +169,7 @@ test("parses the 2026-12-03 production scrap with 12 topics and 4 pickups", asyn
   assert.equal(scrap.date, "2026-12-03");
   assert.equal(scrap.period, "2026-H2");
   assert.equal(scrap.title.includes("サンプル"), false);
-  assert.equal(scrap.topics.length, 12);
+  assert.equal(scrap.topics.length, 14);
   assert.equal(pickups.length, 4);
   assert.equal(scrap.topics.every((topic) => topic.summary.length > 0), true);
   assert.equal(scrap.topics.every((topic) => topic.sources.length > 0), true);
