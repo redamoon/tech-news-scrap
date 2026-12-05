@@ -236,6 +236,40 @@ export function parseSourceLine(text) {
   return { label: text, url: "" };
 }
 
+const X_HOST = /(?:^|\.)(?:x|twitter)\.com$/i;
+
+export function isXUrl(url) {
+  const text = String(url ?? "").trim();
+  if (!text) return false;
+  try {
+    const host = new URL(text).hostname.replace(/^www\./i, "").toLowerCase();
+    return X_HOST.test(host);
+  } catch {
+    return /https?:\/\/(?:www\.)?(?:mobile\.)?(?:x|twitter)\.com(?:[:/]|$)/i.test(text);
+  }
+}
+
+export function isXTag(value) {
+  return /^x$/i.test(String(value ?? "").trim());
+}
+
+export function isXTopic(topic) {
+  const labels = [topic?.category, ...(topic?.tags ?? []), ...(topic?.labels ?? [])];
+  if (labels.some(isXTag)) return true;
+  return (topic?.sources ?? []).some((source) => isXUrl(source?.url));
+}
+
+export function splitTopics(topics) {
+  const articles = [];
+  const posts = [];
+  (topics ?? []).forEach((topic, index) => {
+    const item = { topic, index: index + 1 };
+    if (isXTopic(topic)) posts.push(item);
+    else articles.push(item);
+  });
+  return { articles, posts };
+}
+
 function parseBodySections(markdown) {
   if (!markdown) return { leadMarkdown: "", sections: [] };
   const chunks = markdown.replace(/\r\n/g, "\n").split(/^### /m);

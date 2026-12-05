@@ -7,11 +7,14 @@ import {
   categorySearchText,
   collectPickups,
   currentPeriodKey,
+  isXTopic,
+  isXUrl,
   normalizeCategory,
   parseScrapMarkdown,
   partitionScraps,
   periodKey,
   periodLabel,
+  splitTopics,
 } from "./parse.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -158,6 +161,38 @@ pickup:
   assert.equal(filled.length, 3);
   assert.equal(filled[2].topic.title, "穴埋め");
   assert.equal(filled[2].fallback, true);
+});
+
+test("classifies X posts by tag or x.com / twitter.com source URL", () => {
+  assert.equal(isXUrl("https://x.com/user/status/1"), true);
+  assert.equal(isXUrl("https://twitter.com/user/status/1"), true);
+  assert.equal(isXUrl("https://mobile.twitter.com/user/status/1"), true);
+  assert.equal(isXUrl("https://example.com/x.com"), false);
+  assert.equal(isXUrl("https://grok.com/status"), false);
+
+  const tagged = {
+    tags: ["X"],
+    labels: ["AI / LLM", "X"],
+    sources: [{ url: "https://example.com" }],
+  };
+  const fromUrl = {
+    tags: [],
+    labels: ["AI / LLM"],
+    sources: [{ url: "https://x.com/dev/status/9" }],
+  };
+  const article = {
+    tags: ["Anthropic"],
+    labels: ["AI / LLM", "Anthropic"],
+    sources: [{ url: "https://github.com/example" }],
+  };
+  assert.equal(isXTopic(tagged), true);
+  assert.equal(isXTopic(fromUrl), true);
+  assert.equal(isXTopic(article), false);
+
+  const { articles, posts } = splitTopics([article, tagged, fromUrl]);
+  assert.equal(articles.length, 1);
+  assert.equal(posts.length, 2);
+  assert.deepEqual(posts.map((item) => item.index), [2, 3]);
 });
 
 test("parses the 2026-12-03 production scrap with 14 topics and 4 pickups", async () => {

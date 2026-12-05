@@ -4,8 +4,10 @@ import { fileURLToPath } from "node:url";
 import { collectFacets, collectPickups, currentPeriodKey, loadAllScraps, partitionScraps } from "./parse.mjs";
 import {
   buildSearchIndex,
+  paginateItems,
   renderArchiveIndex,
   renderDay,
+  renderDaysIndex,
   renderIndex,
   renderNotFound,
   renderPeriodIndex,
@@ -38,6 +40,20 @@ async function writeDays(dir, scraps, site, currentPeriod) {
   }
 }
 
+async function writePagedListing(dir, pages, renderPage) {
+  await fs.mkdir(dir, { recursive: true });
+  for (const chunk of pages) {
+    const html = renderPage(chunk);
+    if (chunk.page <= 1) {
+      await fs.writeFile(path.join(dir, "index.html"), html);
+      continue;
+    }
+    const pageDir = path.join(dir, "page");
+    await fs.mkdir(pageDir, { recursive: true });
+    await fs.writeFile(path.join(pageDir, `${chunk.page}.html`), html);
+  }
+}
+
 async function main() {
   const site = JSON.parse(await fs.readFile(path.join(root, "site.config.json"), "utf8"));
   const currentPeriod = currentPeriodKey(new Date(), site.currentPeriod);
@@ -65,10 +81,11 @@ async function main() {
   await fs.writeFile(path.join(dist, ".nojekyll"), "");
 
   const currentFacets = collectFacets(current);
-  const pickups = collectPickups(current);
+  const latest = current[0] ?? null;
+  const pickups = latest ? collectPickups([latest]) : [];
   await fs.writeFile(
     path.join(dist, "index.html"),
-    renderIndex({ site, scraps: current, facets: currentFacets, currentPeriod, pickups }),
+    renderIndex({ site, scrap: latest, currentPeriod, pickups }),
   );
   await fs.writeFile(path.join(dist, "404.html"), renderNotFound(site));
   await fs.writeFile(
@@ -76,6 +93,17 @@ async function main() {
     JSON.stringify(buildSearchIndex(current), null, 2),
   );
   await writeDays(path.join(dist, "days"), current, site, currentPeriod);
+  await writePagedListing(path.join(dist, "days"), paginateItems(current), (chunk) =>
+    renderDaysIndex({
+      site,
+      scraps: chunk.items,
+      facets: currentFacets,
+      currentPeriod,
+      page: chunk.page,
+      pageCount: chunk.pageCount,
+      totalDays: current.length,
+    }),
+  );
 
   await fs.writeFile(
     path.join(dist, "archive", "index.html"),
@@ -87,9 +115,17 @@ async function main() {
     const daysDir = path.join(periodDir, "days");
     const facets = collectFacets(period.scraps);
     await fs.mkdir(daysDir, { recursive: true });
-    await fs.writeFile(
-      path.join(periodDir, "index.html"),
-      renderPeriodIndex({ site, period: period.key, scraps: period.scraps, facets, currentPeriod }),
+    await writePagedListing(periodDir, paginateItems(period.scraps), (chunk) =>
+      renderPeriodIndex({
+        site,
+        period: period.key,
+        scraps: chunk.items,
+        facets,
+        currentPeriod,
+        page: chunk.page,
+        pageCount: chunk.pageCount,
+        totalDays: period.scraps.length,
+      }),
     );
     await fs.writeFile(
       path.join(periodDir, "index.json"),
