@@ -133,3 +133,93 @@ function setupSearch() {
 }
 
 setupSearch();
+setupTabs();
+
+function setupTabs() {
+  const roots = document.querySelectorAll("[data-source-tabs]");
+  for (const root of roots) enhanceTabs(root);
+}
+
+function enhanceTabs(root) {
+  const tabs = [...root.querySelectorAll('[role="tab"]')].filter(
+    (tab) => tab.getAttribute("aria-disabled") !== "true" && !tab.disabled,
+  );
+  const panels = [...root.querySelectorAll('[role="tabpanel"]')];
+  if (!tabs.length || !panels.length) return;
+
+  root.classList.add("is-enhanced");
+
+  function panelId(tab) {
+    return tab.getAttribute("aria-controls") || (tab.getAttribute("href") ?? "").replace(/^#/, "");
+  }
+
+  function activate(id, { updateHash = true, focusTab = false } = {}) {
+    const exists = panels.some((panel) => panel.id === id);
+    const nextId = exists ? id : (panels[0]?.id ?? "articles");
+
+    for (const tab of tabs) {
+      const selected = panelId(tab) === nextId;
+      tab.classList.toggle("is-active", selected);
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      if (selected && focusTab) tab.focus();
+    }
+
+    for (const panel of panels) {
+      const selected = panel.id === nextId;
+      panel.classList.toggle("is-active", selected);
+      panel.hidden = !selected;
+    }
+
+    if (updateHash) {
+      const next = new URL(location.href);
+      next.hash = nextId;
+      history.replaceState({}, "", next);
+    }
+  }
+
+  function idFromLocation() {
+    const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
+    if (hash === "articles" || hash === "x") return hash;
+    if (hash.startsWith("topic-")) {
+      const target = document.getElementById(hash);
+      const panel = target?.closest("[role='tabpanel']");
+      if (panel?.id) return panel.id;
+    }
+    return panels[0]?.id ?? "articles";
+  }
+
+  for (const tab of tabs) {
+    tab.addEventListener("click", (event) => {
+      event.preventDefault();
+      activate(panelId(tab), { focusTab: true });
+    });
+    tab.addEventListener("keydown", (event) => {
+      const index = tabs.indexOf(tab);
+      let nextIndex = -1;
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = (index + 1) % tabs.length;
+      else if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") nextIndex = 0;
+      else if (event.key === "End") nextIndex = tabs.length - 1;
+      if (nextIndex < 0) return;
+      event.preventDefault();
+      activate(panelId(tabs[nextIndex]), { focusTab: true });
+    });
+  }
+
+  window.addEventListener("hashchange", () => {
+    activate(idFromLocation(), { updateHash: false });
+    scrollHashTarget();
+  });
+
+  activate(idFromLocation(), { updateHash: false });
+  scrollHashTarget();
+}
+
+function scrollHashTarget() {
+  const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
+  if (!hash.startsWith("topic-")) return;
+  requestAnimationFrame(() => {
+    document.getElementById(hash)?.scrollIntoView({ block: "start" });
+  });
+}

@@ -280,6 +280,7 @@ a:hover {
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.2;
+  overflow-wrap: break-word;
 }
 
 .brand-tagline {
@@ -868,10 +869,261 @@ html[data-theme="light"] .theme-icon {
   background: color-mix(in srgb, var(--bg-elev) 70%, transparent);
 }
 
-.article-main {
+.article-main,
+.today-main {
   display: grid;
   gap: 1.2rem;
+}
+
+.article-main {
   max-width: 52rem;
+}
+
+.today-main {
+  max-width: 58rem;
+  margin-inline: auto;
+}
+
+.today-header {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.today-header time {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.today-header h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.today-detail-link {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.topic-preview-link {
+  display: grid;
+  gap: 0.32rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.topic-preview-link:hover .topic-preview-title {
+  color: var(--accent);
+}
+
+.source-tabs {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.source-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--pickup-line);
+  border-radius: 999px;
+  background: var(--pickup-bg);
+  scroll-margin-top: calc(var(--header-h) + 0.6rem);
+}
+
+.source-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.2rem;
+  padding: 0.2rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.source-tab.is-active,
+.source-tab[aria-selected="true"] {
+  background: var(--pickup-card-bg);
+  color: var(--pickup-accent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--pickup-accent) 18%, transparent);
+}
+
+.source-tab.is-disabled,
+.source-tab[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  padding: 0 0.28rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pickup-accent) 14%, transparent);
+  color: var(--pickup-accent);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.source-tab.is-disabled .tab-count,
+.source-tab[aria-disabled="true"] .tab-count {
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  color: var(--muted);
+}
+
+.tab-panel {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.tab-panel[hidden] {
+  display: none;
+}
+
+.tab-panel:focus,
+.tab-panel:focus-visible {
+  outline: none;
+}
+
+.tab-panel-title {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.tab-panel-body,
+.topics {
+  display: grid;
+  gap: 1rem;
+}
+
+.source-tabs.is-enhanced .tab-panel-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.source-tabs.is-enhanced .tab-panel:not(.is-active) {
+  display: none;
+}
+
+.listing-cta {
+  margin-top: 0.4rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  display: grid;
+  gap: 0.45rem;
+}
+
+.listing-cta h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.listing-cta p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.cta-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.3rem;
+  padding: 0.2rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--pickup-accent) 40%, var(--line));
+  background: color-mix(in srgb, var(--pickup-accent) 10%, var(--bg-elev));
+  color: var(--pickup-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cta-link:hover {
+  color: var(--pickup-accent);
+  background: color-mix(in srgb, var(--pickup-accent) 18%, var(--bg-elev));
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  margin-top: 1.1rem;
+}
+
+.page-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2rem;
+  min-height: 2.2rem;
+  padding: 0.15rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-elev);
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.page-link.is-current,
+.page-link[aria-current="page"] {
+  border-color: var(--pickup-accent);
+  background: color-mix(in srgb, var(--pickup-accent) 14%, var(--bg-elev));
+  color: var(--pickup-accent);
+}
+
+.page-link.is-disabled {
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+.page-status {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
 }
 
 .period-banner {
@@ -953,11 +1205,6 @@ html[data-theme="light"] .theme-icon {
 
 .article-header h1 {
   font-size: clamp(1.5rem, 3vw, 2.05rem);
-}
-
-.topics {
-  display: grid;
-  gap: 1rem;
 }
 
 .topic {
@@ -1147,6 +1394,19 @@ html[data-theme="light"] .theme-icon {
     width: min(1180px, calc(100% - 1.25rem));
   }
 
+  .source-tablist {
+    width: 100%;
+  }
+
+  .source-tab {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .pagination {
+    justify-content: center;
+  }
+
   .day-nav {
     grid-template-columns: 1fr;
   }
@@ -1161,10 +1421,44 @@ html[data-theme="light"] .theme-icon {
     font-size: 16px;
   }
 
+  .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand theme"
+      "nav nav";
+    align-items: center;
+    column-gap: 0.6rem;
+    row-gap: 0.4rem;
+  }
+
+  .brand {
+    grid-area: brand;
+  }
+
+  .header-actions {
+    display: contents;
+  }
+
+  .site-nav {
+    grid-area: nav;
+    justify-self: start;
+  }
+
+  .theme-toggle {
+    grid-area: theme;
+    justify-self: end;
+  }
+
   .hanko {
     width: 2.3rem;
     height: 2.3rem;
     font-size: 0.8rem;
+  }
+
+  .brand-title {
+    font-size: 1.12rem;
+    white-space: nowrap;
   }
 
   .brand-tagline {
