@@ -9,6 +9,7 @@ import {
   PICKUP_LIMIT,
   splitTopics,
 } from "./parse.mjs";
+import { absoluteUrl, ogImageUrl, pageCanonicalPath } from "./ogp.mjs";
 
 marked.setOptions({ gfm: true, breaks: true });
 
@@ -187,10 +188,15 @@ function tagsHtml(tags) {
     .join("");
 }
 
-function layout({ site, loc, title, description, body }) {
+function layout({ site, loc, title, description, body, date, period, page, canonicalPath }) {
   const navHome = loc === "home" ? " is-current" : "";
   const navDays = loc === "days" || loc === "days-page" || loc === "day" ? " is-current" : "";
   const navArchive = loc === "archive" || loc === "period" || loc === "period-page" || loc === "archive-day" ? " is-current" : "";
+  const pathname = canonicalPath ?? pageCanonicalPath(loc, { date, period, page });
+  const ogUrl = absoluteUrl(site, pathname);
+  const dayPage = loc === "day" || loc === "archive-day";
+  const ogImage = ogImageUrl(site, dayPage ? date : undefined);
+  const ogType = dayPage ? "article" : "website";
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(site.lang)}" data-theme="system">
 <head>
@@ -198,6 +204,14 @@ function layout({ site, loc, title, description, body }) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">
+  <meta property="og:title" content="${escapeHtml(title)}">
+  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:type" content="${escapeHtml(ogType)}">
+  <meta property="og:url" content="${escapeHtml(ogUrl)}">
+  <meta property="og:image" content="${escapeHtml(ogImage)}">
+  <meta property="og:site_name" content="${escapeHtml(site.title)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${escapeHtml(ogImage)}">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="${asset(loc, "favicon.svg")}" type="image/svg+xml">
   <link rel="stylesheet" href="${asset(loc, "style.css")}">
@@ -585,6 +599,7 @@ export function renderDaysIndex({ site, scraps, facets, currentPeriod, page = 1,
     title: `日別一覧${pageLabel} — ${site.title}`,
     description: `${periodLabel(currentPeriod)}の日別スクラップ一覧`,
     body,
+    page,
   });
 }
 
@@ -614,6 +629,8 @@ export function renderPeriodIndex({ site, period, scraps, facets, currentPeriod,
     title: `${periodLabel(period)}${pageLabel} — ${site.title}`,
     description: `${periodLabel(period)}の技術ニュース・スクラップ`,
     body,
+    period,
+    page,
   });
 }
 
@@ -703,6 +720,8 @@ export function renderDay({ site, scrap, prev, next, currentPeriod }) {
     title: `${scrap.title} — ${site.title}`,
     description: scrap.highlight || site.description,
     body,
+    date: scrap.date,
+    period: scrap.period,
   });
 }
 
@@ -721,6 +740,7 @@ export function renderNotFound(site) {
     title: `見つかりません — ${site.title}`,
     description: site.description,
     body,
+    canonicalPath: "/404.html",
   });
 }
 

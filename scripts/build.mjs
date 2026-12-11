@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { collectFacets, collectPickups, currentPeriodKey, loadAllScraps, partitionScraps } from "./parse.mjs";
+import { writeOgImages } from "./ogp.mjs";
 import {
   buildSearchIndex,
   paginateItems,
@@ -79,6 +80,8 @@ async function main() {
   await fs.mkdir(path.join(dist, "archive"), { recursive: true });
   await copyDir(assetsSrc, path.join(dist, "assets"));
   await fs.writeFile(path.join(dist, ".nojekyll"), "");
+  const ogp = await writeOgImages({ dist, site, scraps });
+  console.log(`generated ${ogp.defaultCount} default + ${ogp.dayCount} day OGP image(s)`);
 
   const currentFacets = collectFacets(current);
   const latest = current[0] ?? null;

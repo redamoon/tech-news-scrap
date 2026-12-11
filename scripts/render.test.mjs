@@ -8,9 +8,11 @@ import {
   DAYS_PAGE_SIZE,
   paginateItems,
   pickupExcerpt,
+  renderArchiveIndex,
   renderDay,
   renderDaysIndex,
   renderIndex,
+  renderNotFound,
   renderPeriodIndex,
 } from "./render.mjs";
 
@@ -236,6 +238,84 @@ test("pickupExcerpt trims around 30 characters without touching short text", () 
   assert.equal(excerpt.endsWith("…"), true);
   assert.ok(excerpt.length <= 33);
   assert.equal(excerpt.includes("ターミナル版"), false);
+});
+
+function assertSocialMeta(html, { title, description, type, url, image }) {
+  assert.ok(html.includes(`<meta property="og:title" content="${title}">`));
+  assert.ok(html.includes(`<meta property="og:description" content="${description}">`));
+  assert.ok(html.includes(`<meta property="og:type" content="${type}">`));
+  assert.ok(html.includes(`<meta property="og:url" content="${url}">`));
+  assert.ok(html.includes(`<meta property="og:image" content="${image}">`));
+  assert.ok(html.includes(`<meta property="og:site_name" content="tech-news-scrap">`));
+  assert.ok(html.includes(`<meta name="twitter:card" content="summary_large_image">`));
+  assert.ok(html.includes(`<meta name="twitter:image" content="${image}">`));
+  assert.ok(url.startsWith("https://redamoon.github.io/tech-news-scrap"));
+  assert.ok(image.startsWith("https://redamoon.github.io/tech-news-scrap/assets/ogp/"));
+}
+
+test("index, day, listing, and 404 pages include Open Graph and Twitter meta tags", () => {
+  const site = {
+    title: "tech-news-scrap",
+    tagline: "tagline",
+    description: "desc",
+    lang: "ja",
+    baseUrl: "https://redamoon.github.io/tech-news-scrap",
+  };
+  const scrap = fakeScrap("2026-12-11");
+  const origin = "https://redamoon.github.io/tech-news-scrap";
+
+  const index = renderIndex({ site, scrap, currentPeriod: scrap.period, pickups: [] });
+  assertSocialMeta(index, {
+    title: "tech-news-scrap — tagline",
+    description: "desc",
+    type: "website",
+    url: `${origin}/`,
+    image: `${origin}/assets/ogp/default.png`,
+  });
+
+  const day = renderDay({ site, scrap, prev: null, next: null, currentPeriod: scrap.period });
+  assertSocialMeta(day, {
+    title: "2026-12-11の技術ニュース — tech-news-scrap",
+    description: "2026-12-11のハイライト",
+    type: "article",
+    url: `${origin}/days/2026-12-11.html`,
+    image: `${origin}/assets/ogp/2026-12-11.png`,
+  });
+
+  const days = renderDaysIndex({
+    site,
+    scraps: [scrap],
+    facets: collectFacets([scrap]),
+    currentPeriod: "2026-H2",
+    page: 2,
+    pageCount: 2,
+    totalDays: 1,
+  });
+  assertSocialMeta(days, {
+    title: "日別一覧（2/2） — tech-news-scrap",
+    description: "2026年下半期（7〜12月）の日別スクラップ一覧",
+    type: "website",
+    url: `${origin}/days/page/2.html`,
+    image: `${origin}/assets/ogp/default.png`,
+  });
+
+  const archive = renderArchiveIndex({ site, currentPeriod: "2026-H2", archivePeriods: [] });
+  assertSocialMeta(archive, {
+    title: "アーカイブ — tech-news-scrap",
+    description: "半期ごとの技術ニュース・スクラップ一覧",
+    type: "website",
+    url: `${origin}/archive/`,
+    image: `${origin}/assets/ogp/default.png`,
+  });
+
+  const notFound = renderNotFound(site);
+  assertSocialMeta(notFound, {
+    title: "見つかりません — tech-news-scrap",
+    description: "desc",
+    type: "website",
+    url: `${origin}/404.html`,
+    image: `${origin}/assets/ogp/default.png`,
+  });
 });
 
 test("styles keep pickup contrast, tabs, pagination, and a scrollable sidebar", async () => {
