@@ -14,7 +14,9 @@
     "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "gray-matter": "^4.0.3",
-    "marked": "^15.0.12"
+    "marked": "^15.0.12",
+    "satori": "^0.64.3"
   }
 }

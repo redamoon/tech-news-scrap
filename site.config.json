@@ -1,7 +1,9 @@
 {
   "title": "tech-news-scrap",
   "tagline": "毎日の開発者向け技術ニュース・スクラップ",
+  "ogSubtitle": "毎朝の技術ニューススクラップ",
   "description": "平日の技術ニュースを1日1ファイルでストックし、静的HTMLとして快適に読み返すためのスクラップ帳。",
   "lang": "ja",
+  "baseUrl": "https://redamoon.github.io/tech-news-scrap",
   "currentPeriod": null
 }
