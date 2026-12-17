@@ -212,7 +212,8 @@ function layout({ site, loc, title, description, body, date, period, page, canon
   <meta property="og:site_name" content="${escapeHtml(site.title)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="${escapeHtml(ogImage)}">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light dark">${canonicalPath && dayPage ? `
+  <link rel="canonical" href="${escapeHtml(ogUrl)}">` : ""}
   <link rel="icon" href="${asset(loc, "favicon.svg")}" type="image/svg+xml">
   <link rel="stylesheet" href="${asset(loc, "style.css")}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -678,8 +679,9 @@ export function renderArchiveIndex({ site, currentPeriod, archivePeriods }) {
   });
 }
 
-export function renderDay({ site, scrap, prev, next, currentPeriod }) {
-  const loc = scrap.period === currentPeriod ? "day" : "archive-day";
+export function renderDay({ site, scrap, prev, next, currentPeriod, legacyUrl = false }) {
+  const archived = scrap.period !== currentPeriod;
+  const loc = archived && !legacyUrl ? "archive-day" : "day";
   const intro = markdownToHtml(scrap.introMarkdown);
   const { articles, posts } = splitTopics(scrap.topics);
   const articlesHtml = articles.map(topicArticle).join("\n");
@@ -691,7 +693,7 @@ export function renderDay({ site, scrap, prev, next, currentPeriod }) {
       ${next ? `<a class="nav-link next" href="${dayHref(loc, next.date, next.period, currentPeriod)}"><span>古い日付</span>${formatJpDate(next.date)}</a>` : `<span></span>`}
     </nav>`;
 
-  const crumb = loc === "archive-day"
+  const crumb = archived
     ? `<p class="crumb"><a href="${archiveHref(loc)}">アーカイブ</a><span aria-hidden="true">/</span><a href="${periodIndexHref(loc, scrap.period)}">${escapeHtml(periodLabel(scrap.period))}</a><span aria-hidden="true">/</span><span>${formatJpDate(scrap.date)}</span></p>`
     : `<p class="crumb"><a href="${homeHref(loc)}">トップ</a><span aria-hidden="true">/</span><a href="${daysHref(loc)}">日別一覧</a><span aria-hidden="true">/</span><span>${formatJpDate(scrap.date)}</span></p>`;
 
@@ -722,6 +724,7 @@ export function renderDay({ site, scrap, prev, next, currentPeriod }) {
     body,
     date: scrap.date,
     period: scrap.period,
+    canonicalPath: legacyUrl ? pageCanonicalPath("archive-day", scrap) : undefined,
   });
 }
 
