@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { collectFacets, collectPickups, currentPeriodKey, loadAllScraps, partitionScraps } from "./parse.mjs";
 import { writeOgImages } from "./ogp.mjs";
 import {
@@ -14,9 +14,7 @@ import {
   renderPeriodIndex,
 } from "./render.mjs";
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dist = path.join(root, "dist");
-const assetsSrc = path.join(root, "src", "assets");
+const projectRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 async function copyDir(from, to) {
   await fs.mkdir(to, { recursive: true });
@@ -29,14 +27,14 @@ async function copyDir(from, to) {
   }
 }
 
-async function writeDays(dir, scraps, site, currentPeriod) {
+async function writeDays(dir, scraps, site, currentPeriod, { legacyUrl = false } = {}) {
   await fs.mkdir(dir, { recursive: true });
   for (const [index, scrap] of scraps.entries()) {
     const prev = scraps[index - 1];
     const next = scraps[index + 1];
     await fs.writeFile(
       path.join(dir, `${scrap.date}.html`),
-      renderDay({ site, scrap, prev, next, currentPeriod }),
+      renderDay({ site, scrap, prev, next, currentPeriod, legacyUrl }),
     );
   }
 }
@@ -55,7 +53,9 @@ async function writePagedListing(dir, pages, renderPage) {
   }
 }
 
-async function main() {
+export async function buildSite(root = projectRoot) {
+  const dist = path.join(root, "dist");
+  const assetsSrc = path.join(root, "src", "assets");
   const site = JSON.parse(await fs.readFile(path.join(root, "site.config.json"), "utf8"));
   const currentPeriod = currentPeriodKey(new Date(), site.currentPeriod);
   const scraps = await loadAllScraps(root);
@@ -135,6 +135,8 @@ async function main() {
       JSON.stringify(buildSearchIndex(period.scraps, { urlPrefix: "days/" }), null, 2),
     );
     await writeDays(daysDir, period.scraps, site, currentPeriod);
+    // 日付付きの共有URLは、半期をまたいでも同じ本文とアンカーを開けるようにする。
+    await writeDays(path.join(dist, "days"), period.scraps, site, currentPeriod, { legacyUrl: true });
   }
 
   console.log(
@@ -142,7 +144,9 @@ async function main() {
   );
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  buildSite().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
